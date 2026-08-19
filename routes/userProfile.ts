@@ -58,6 +58,31 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
+        const isSafeCode = (c: string): boolean => {
+          if (c.includes('\\') || c.includes('[') || c.includes(']') || c.includes('.')) {
+            return false
+          }
+          const forbidden = [
+            'process', 'require', 'global', 'module', 'constructor', 'prototype', '__proto__',
+            'function', 'eval', 'exec', 'spawn', 'fork', 'child_process', 'import', 'define',
+            'system', 'window', 'document', 'this', 'arguments', 'caller', 'callee', 'reflect',
+            'proxy', 'object', 'array', 'string', 'number', 'math', 'regexp', 'map', 'set',
+            'promise', 'symbol', 'error', 'json', 'buffer', 'console', 'settimeout', 'setinterval',
+            'setimmediate', 'cleartimeout', 'clearinterval', 'clearimmediate', 'queuemicrotask',
+            'structuredclone', 'fetch'
+          ]
+          const lower = c.toLowerCase()
+          for (const word of forbidden) {
+            if (lower.includes(word)) {
+              return false
+            }
+          }
+          return true
+        }
+
+        if (!isSafeCode(code)) {
+          throw new Error('Unsafe code execution blocked')
+        }
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
         username = '\\' + username
